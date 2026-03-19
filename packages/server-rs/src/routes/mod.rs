@@ -40,12 +40,17 @@ use crate::AppState;
 pub fn api_router() -> Router<AppState> {
     Router::new()
         .route("/api/events", get(data_events_sse))
+        .route("/api/hello", get(hello_handler))
         .route("/api/mcp", post(crate::mcp::mcp_handler))
         .nest("/api/data", data::router())
         .nest("/api/repos", repos::router())
         .nest("/api/secrets", secrets::router())
         .nest("/api/setup", setup::router())
         .nest("/api/tasks", tasks::router())
+}
+
+async fn hello_handler() -> &'static str {
+    "Hello"
 }
 
 /// GET /api/events — SSE stream of data-change events.
