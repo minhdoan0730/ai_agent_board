@@ -214,6 +214,13 @@ async fn health_handler() -> impl IntoResponse {
     }))
 }
 
+/// Basic hello handler.
+async fn hello_handler() -> impl IntoResponse {
+    Json(json!({
+        "message": "Hello",
+    }))
+}
+
 /// Builds the CORS layer allowing localhost and RFC 1918 private IPs.
 fn cors_layer() -> tower_http::cors::CorsLayer {
     tower_http::cors::CorsLayer::new()
@@ -241,6 +248,7 @@ fn cors_layer() -> tower_http::cors::CorsLayer {
 fn build_router(state: AppState) -> Router {
     let mut api = Router::new()
         .route("/api/health", get(health_handler))
+        .route("/api/hello", get(hello_handler))
         .merge(routes::api_router())
         .layer(middleware::from_fn_with_state(
             state.clone(),
