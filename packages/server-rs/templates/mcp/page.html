@@ -1,0 +1,14 @@
+<div class="space-y-6" x-data="mcpSetupController()">
+  <a href="/htmx/settings" class="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">&larr; Back</a>
+  <header>
+    <h1 class="text-3xl font-bold tracking-tight">MCP Setup</h1>
+    <p class="mt-1 text-sm text-muted-foreground">Connect coding tools to the live Rust MCP endpoint.</p>
+  </header>
+  <div class="rounded-xl border bg-card p-6 shadow-sm">
+    <div class="text-sm text-muted-foreground">Endpoint</div>
+    <div class="mt-1 font-mono text-sm">{{ url }}</div>
+    <div class="mt-2 text-xs text-muted-foreground">Port {{ port }}</div>
+  </div>
+  <div class="flex flex-wrap gap-2">{{ tabs_html }}</div>
+  {{ panels_html }}
+</div>

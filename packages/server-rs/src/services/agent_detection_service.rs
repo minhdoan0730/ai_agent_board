@@ -44,6 +44,7 @@ struct CLIConfig {
     id: &'static str,
     name: &'static str,
     command: &'static str,
+    fallback_commands: &'static [&'static str],
     version_args: &'static [&'static str],
     models: Vec<AgentModel>,
     /// Primary login file relative to home directory.
@@ -61,6 +62,7 @@ fn get_cli_configs() -> Vec<CLIConfig> {
             id: "claude-code",
             name: "Claude Code",
             command: "claude",
+            fallback_commands: &[],
             version_args: &["--version"],
             models: vec![
                 AgentModel {
@@ -92,6 +94,7 @@ fn get_cli_configs() -> Vec<CLIConfig> {
             id: "codex",
             name: "Codex",
             command: "codex",
+            fallback_commands: &[],
             version_args: &["--version"],
             models: vec![
                 AgentModel {
@@ -128,6 +131,7 @@ fn get_cli_configs() -> Vec<CLIConfig> {
             id: "gemini",
             name: "Gemini",
             command: "gemini",
+            fallback_commands: &[],
             version_args: &["--version"],
             models: vec![
                 AgentModel {
@@ -169,6 +173,7 @@ fn get_cli_configs() -> Vec<CLIConfig> {
             id: "copilot",
             name: "GitHub Copilot",
             command: "copilot",
+            fallback_commands: &["gh"],
             version_args: &["--version"],
             models: vec![
                 AgentModel {
@@ -202,6 +207,12 @@ fn get_cli_configs() -> Vec<CLIConfig> {
             auth_env_vars: &[],
         },
     ]
+}
+
+fn executable_candidates(config: &CLIConfig) -> Vec<&'static str> {
+    let mut candidates = vec![config.command];
+    candidates.extend_from_slice(config.fallback_commands);
+    candidates
 }
 
 /// Finds the executable path for a given command.
@@ -320,7 +331,14 @@ fn check_auth_fast(config: &CLIConfig) -> bool {
 async fn detect_single_agent(config: &CLIConfig) -> DetectedAgent {
     debug!(agent = config.id, command = config.command, "Detecting agent");
 
-    let exec_path = match find_executable(config.command).await {
+    let mut exec_path = None;
+    for candidate in executable_candidates(config) {
+        if let Some(path) = find_executable(candidate).await {
+            exec_path = Some(path);
+            break;
+        }
+    }
+    let exec_path = match exec_path {
         Some(path) => path,
         None => {
             debug!(agent = config.id, "Agent not found on PATH");
@@ -679,4 +697,22 @@ fn get_openrouter_model_from_metadata(conn: &Connection) -> Result<Vec<AgentMode
     }
 
     Ok(vec![])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn copilot_includes_gh_as_fallback_command() {
+        let config = get_cli_configs()
+            .into_iter()
+            .find(|config| config.id == "copilot")
+            .expect("copilot config");
+
+        let candidates = executable_candidates(&config);
+
+        assert_eq!(candidates.first().copied(), Some("copilot"));
+        assert!(candidates.contains(&"gh"));
+    }
 }

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" x-data="themeController()" :class="theme">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} | Agent Board HTMX</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" media="screen and (prefers-color-scheme: light)">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" media="screen and (prefers-color-scheme: dark)">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/diff2html/bundles/css/diff2html.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <script src="https://unpkg.com/htmx-ext-sse@2.2.2/sse.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/diff2html/bundles/js/diff2html-ui-slim.min.js"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.14.9/dist/cdn.min.js"></script>
+    <style>
+{{ inline_style }}
+    </style>
+    <script>
+{{ inline_scripts }}
+    </script>
+  </head>
+  <body class="min-h-screen">
+    <header class="sticky top-0 z-50 border-b border-border bg-[color:var(--background)]/95 backdrop-blur">
+      <div class="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4 md:px-6">
+        <a href="/htmx/repos" class="text-lg font-bold">Agent Board</a>
+        <nav class="hidden items-center gap-1 md:flex">{{ nav_html }}</nav>
+        <button type="button" class="ml-auto rounded-md border border-border px-3 py-2 text-sm" @click="toggleTheme()">Toggle theme</button>
+      </div>
+    </header>
+    <main class="mx-auto max-w-7xl px-4 py-6 md:px-6 lg:px-8">
+      {{ body_html }}
+    </main>
+  </body>
+</html>

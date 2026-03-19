@@ -8,6 +8,7 @@
 //! - `tasks` - Task CRUD and lifecycle management
 
 pub mod data;
+pub mod htmx;
 pub mod repos;
 pub mod secrets;
 pub mod setup;

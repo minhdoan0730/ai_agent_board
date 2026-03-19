@@ -1,0 +1,76 @@
+<div id="settings-page" class="space-y-6">
+  <header class="flex items-start justify-between gap-4">
+    <div>
+      <h1 class="inline-flex items-center gap-2 text-3xl font-bold tracking-tight"><i class="fa-solid fa-gear text-muted-foreground"></i>Settings</h1>
+      <p class="mt-1 text-sm text-muted-foreground">Connect providers and set the default coding agent for the Rust HTMX flow.</p>
+    </div>
+  </header>
+  {{ notice_markup }}
+  <section class="rounded-xl border bg-card p-6 shadow-sm" x-data='settingsAgentFormController("{{ selected_agent }}", "{{ selected_model }}", {{ provider_models_json }})' x-init="init()">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h2 class="inline-flex items-center gap-2 text-lg font-semibold"><i class="fa-solid fa-robot text-muted-foreground"></i>Default agent</h2>
+        <p class="mt-1 text-sm text-muted-foreground">This drives new task defaults for the HTMX board.</p>
+      </div>
+      <div class="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">Theme stays in the header toggle</div>
+    </div>
+    <form class="mt-5 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end" hx-post="/htmx/settings/default-agent" hx-target="#settings-page" hx-swap="outerHTML">
+      <div class="space-y-2">
+        <label class="inline-flex items-center gap-2 text-sm font-medium"><i class="fa-solid fa-microchip text-muted-foreground"></i>Coding agent</label>
+        <select name="default_agent_type" class="w-full rounded-md border border-border bg-background px-3 py-2 text-sm" x-model="selectedProvider">
+          {{ agent_options_html }}
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="inline-flex items-center gap-2 text-sm font-medium"><i class="fa-solid fa-cube text-muted-foreground"></i>Model</label>
+        {{ agent_model_inputs_html }}
+        <div x-show="!hasModelsForSelectedProvider()" class="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
+          The selected agent has no discovered models. The backend default will be used.
+        </div>
+      </div>
+      <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"><i class="fa-solid fa-floppy-disk"></i>Save default</button>
+    </form>
+  </section>
+  <section class="rounded-xl border bg-card p-6 shadow-sm">
+    <div>
+      <h2 class="inline-flex items-center gap-2 text-lg font-semibold"><i class="fa-solid fa-plug text-muted-foreground"></i>Connections</h2>
+      <p class="mt-1 text-sm text-muted-foreground">Conecta OpenRouter, MiniMax, GitHub o GitLab</p>
+    </div>
+    <div class="mt-5 space-y-4">
+      {{ openrouter_card_html }}
+      {{ minimax_card_html }}
+      {{ github_card_html }}
+      {{ gitlab_card_html }}
+    </div>
+  </section>
+  <section class="rounded-xl border bg-card p-6 shadow-sm">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h2 class="inline-flex items-center gap-2 text-lg font-semibold"><i class="fa-solid fa-sliders text-muted-foreground"></i>Preferences</h2>
+        <p class="mt-1 text-sm text-muted-foreground">Theme stays in the header toggle for now.</p>
+      </div>
+    </div>
+    <div class="mt-5 rounded-lg border p-4 text-sm text-muted-foreground">
+      Use the top-right theme toggle to switch between light and dark mode.
+    </div>
+  </section>
+  <section class="rounded-xl border bg-card p-6 shadow-sm">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h2 class="inline-flex items-center gap-2 text-lg font-semibold"><i class="fa-solid fa-diagram-project text-muted-foreground"></i>MCP</h2>
+        <p class="mt-1 text-sm text-muted-foreground">Current endpoint: <code class="rounded bg-muted px-1 py-0.5 text-xs">{{ mcp_url }}</code></p>
+      </div>
+      <a href="/htmx/mcp-setup" class="inline-flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm font-medium"><i class="fa-solid fa-up-right-from-square"></i>Open MCP Setup</a>
+    </div>
+    <div class="mt-5 grid gap-3 md:grid-cols-2">
+      <div class="rounded-lg border p-4">
+        <div class="text-sm font-medium">Endpoint source</div>
+        <div class="mt-1 text-sm text-muted-foreground">Driven directly from the Rust server config.</div>
+      </div>
+      <div class="rounded-lg border p-4">
+        <div class="text-sm font-medium">Use case</div>
+        <div class="mt-1 text-sm text-muted-foreground">Configure Claude Code, Cursor, VS Code, Windsurf, Codex CLI, or Gemini CLI against the live MCP server.</div>
+      </div>
+    </div>
+  </section>
+</div>

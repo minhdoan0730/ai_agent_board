@@ -6,6 +6,7 @@ pub mod mcp;
 pub mod models;
 pub mod routes;
 pub mod services;
+pub mod templates;
 pub mod utils;
 
 use std::net::SocketAddr;
@@ -259,17 +260,21 @@ fn build_router(state: AppState) -> Router {
 
     // Static file serving for frontend
     let public_dir = find_public_dir(state.config.is_binary_mode);
+    let htmx = routes::htmx::router();
 
     let app = if let Some(ref dir) = public_dir {
         // SPA fallback: serve index.html for any path that doesn't match a real file
         let index_html = dir.join("index.html");
-        api.fallback_service(
-            ServeDir::new(dir)
-                .append_index_html_on_directories(true)
-                .not_found_service(ServeFile::new(index_html)),
-        )
+        Router::new()
+            .merge(api)
+            .merge(htmx)
+            .fallback_service(
+                ServeDir::new(dir)
+                    .append_index_html_on_directories(true)
+                    .not_found_service(ServeFile::new(index_html)),
+            )
     } else {
-        api.fallback(|| async {
+        Router::new().merge(api).merge(htmx).fallback(|| async {
             (
                 StatusCode::NOT_FOUND,
                 Json(json!({"error": "Not Found", "message": "The requested resource does not exist"})),
